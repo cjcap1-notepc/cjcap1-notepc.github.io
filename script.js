@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",()=>{const status=document.querySelector("#game-status");const year=document.querySelector("#current-year");if(status)status.textContent="게임 영역 준비 완료";if(year)year.textContent=String(new Date().getFullYear())});
