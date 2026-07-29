@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const status = document.querySelector("#game-status");
   const scoreElement = document.querySelector("#score");
   const highScoreElement = document.querySelector("#high-score");
+  const stageElement = document.querySelector("#stage");
+  const stageGoalElement = document.querySelector("#stage-goal");
   const startButton = document.querySelector("#start-button");
   const pauseButton = document.querySelector("#pause-button");
   const restartButton = document.querySelector("#restart-button");
@@ -12,7 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const GRID = 18;
   const CELL = canvas.width / GRID;
-  const TICK_MS = 140;
+  const BASE_TICK_MS = 210;
+  const MAX_STAGE = 100;
   const ENEMY_COUNT = 3;
   const ENEMY_STEP_EVERY = 2;
   const HIGH_SCORE_KEY = "portfolio-worm-high-score";
@@ -27,10 +30,12 @@ document.addEventListener("DOMContentLoaded", () => {
     snake: [],
     direction: DIRECTIONS.right,
     queuedDirection: DIRECTIONS.right,
-    food: null,
+    foods: [],
     bomb: null,
     enemies: [],
     score: 0,
+    stage: 1,
+    stageProgress: 0,
     highScore: readHighScore(),
     timerId: null,
     enemyTick: 0,
@@ -47,6 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function sameCell(first, second) { return first && second && first.x === second.x && first.y === second.y; }
   function inside(cell) { return cell.x >= 0 && cell.x < GRID && cell.y >= 0 && cell.y < GRID; }
+  function stageGoal(stage) { return stage <= 3 ? 3 : stage <= 7 ? 5 : 7; }
+  function tickMs() { return Math.round(BASE_TICK_MS * Math.pow(0.99, state.stage - 1)); }
 
   function randomFreeCell(blocked) {
     for (let attempt = 0; attempt < 500; attempt += 1) {
@@ -56,12 +63,30 @@ document.addEventListener("DOMContentLoaded", () => {
     return { x: GRID - 2, y: GRID - 2 };
   }
 
+  function randomFoodCell(blocked) {
+    for (let attempt = 0; attempt < 500; attempt += 1) {
+      const candidate = { x: 1 + Math.floor(Math.random() * (GRID - 2)), y: 1 + Math.floor(Math.random() * (GRID - 2)) };
+      if (!blocked.some((cell) => sameCell(cell, candidate))) return candidate;
+    }
+    return { x: 1, y: 1 };
+  }
+
+  function fillFoods(occupied) {
+    while (state.foods.length < stageGoal(state.stage)) {
+      const food = randomFoodCell(occupied);
+      state.foods.push(food);
+      occupied.push(food);
+    }
+  }
+
   function resetGame() {
     state.phase = "ready";
     state.snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
     state.direction = DIRECTIONS.right;
     state.queuedDirection = DIRECTIONS.right;
     state.score = 0;
+    state.stage = 1;
+    state.stageProgress = 0;
     state.enemyTick = 0;
     const snakeAndWall = [...state.snake];
     state.bomb = randomFreeCell(snakeAndWall);
@@ -71,7 +96,8 @@ document.addEventListener("DOMContentLoaded", () => {
       occupied.push(enemy);
       return { ...enemy, direction: DIRECTIONS.left };
     });
-    state.food = randomFreeCell(occupied);
+    state.foods = [];
+    fillFoods(occupied);
     updateScore();
     updateStatus("지렁이 게임 준비 완료 — 시작 버튼을 눌러주세요.");
   }
@@ -79,6 +105,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateScore() {
     scoreElement.textContent = String(state.score);
     highScoreElement.textContent = String(state.highScore);
+    if (stageElement) stageElement.textContent = String(state.stage);
+    if (stageGoalElement) stageGoalElement.textContent = String(stageGoal(state.stage) - state.stageProgress);
   }
 
   function updateStatus(message) {
@@ -95,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function startTimer() {
-    if (state.timerId === null) state.timerId = window.setInterval(tick, TICK_MS);
+    if (state.timerId === null) state.timerId = window.setInterval(tick, tickMs());
   }
 
   function startGame() {
@@ -160,12 +188,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!inside(nextHead) || state.snake.some((segment) => sameCell(segment, nextHead))) return endGame("게임 오버 — 벽 또는 몸에 부딪혔습니다.");
     if (sameCell(state.bomb, nextHead)) return endGame("게임 오버 — 폭탄이 터졌습니다!");
     if (state.enemies.some((enemy) => sameCell(enemy, nextHead))) return endGame("게임 오버 — 적에게 닿았습니다.");
-    const ateFood = sameCell(state.food, nextHead);
+    const eatenFoodIndex = state.foods.findIndex((food) => sameCell(food, nextHead));
+    const ateFood = eatenFoodIndex !== -1;
     state.snake.unshift(nextHead);
     if (ateFood) {
+      state.foods.splice(eatenFoodIndex, 1);
       state.score += 10;
+      state.stageProgress += 1;
+      if (state.stageProgress >= stageGoal(state.stage) && state.stage < MAX_STAGE) {
+        state.stage += 1;
+        state.stageProgress = 0;
+        stopTimer();
+        startTimer();
+        updateStatus(`단계 ${state.stage} 시작 — 조금 더 빨라졌습니다.`);
+      }
       if (state.score > state.highScore) { state.highScore = state.score; saveHighScore(); }
-      state.food = randomFreeCell([...state.snake, state.bomb, ...state.enemies]);
+      fillFoods([...state.snake, state.bomb, ...state.enemies, ...state.foods]);
       updateScore();
     } else {
       state.snake.pop();
@@ -186,7 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
       context.beginPath(); context.moveTo(line * CELL, 0); context.lineTo(line * CELL, canvas.height); context.stroke();
       context.beginPath(); context.moveTo(0, line * CELL); context.lineTo(canvas.width, line * CELL); context.stroke();
     }
-    if (state.food) { context.fillStyle = "#fee440"; context.beginPath(); context.arc((state.food.x + .5) * CELL, (state.food.y + .5) * CELL, CELL * .35, 0, Math.PI * 2); context.fill(); }
+    state.foods.forEach((food) => { context.fillStyle = "#fee440"; context.beginPath(); context.arc((food.x + .5) * CELL, (food.y + .5) * CELL, CELL * .35, 0, Math.PI * 2); context.fill(); });
     if (state.bomb) { context.fillStyle = "#f15bb5"; context.beginPath(); context.arc((state.bomb.x + .5) * CELL, (state.bomb.y + .5) * CELL, CELL * .35, 0, Math.PI * 2); context.fill(); context.fillStyle = "#fff8f2"; context.font = `${CELL * .65}px sans-serif`; context.textAlign = "center"; context.textBaseline = "middle"; context.fillText("!", (state.bomb.x + .5) * CELL, (state.bomb.y + .5) * CELL); }
     state.enemies.forEach((enemy) => drawCell(enemy, "#ff924c", 3));
     state.snake.forEach((segment, index) => drawCell(segment, index === 0 ? "#fee440" : "#9b5de5", 2));
