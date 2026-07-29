@@ -10,19 +10,44 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="profile-link" href="#about" aria-label="프로필 소개로 이동"><img class="profile-image" src="프로필사진.png" alt="프로필 사진"></a>
       <nav class="site-nav" aria-label="주요 메뉴">
         <a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#games">Games</a><a href="mailto:cjcap@samsung.com">Contact</a>
       </nav>
     </header>
     <main id="home">
       <section id="about" class="hero-section" aria-labelledby="about-title">
-        <p class="eyebrow">APPLICATION DEVELOPER</p>
-        <h1 id="about-title">삼성전자에서 어플리케이션을 개발하는 개발자</h1>
-        <p class="intro">아이디어를 사용하기 좋은 경험으로 연결하는 프로페셔널 포트폴리오입니다.</p>
-        <a class="primary-link" href="mailto:cjcap@samsung.com">이메일 보내기</a>
+        <div class="hero-copy">
+          <p class="eyebrow">APPLICATION DEVELOPER : 2001.02.07~</p>
+          <h1 id="about-title">안녕하세요. <span class="name-highlight">정창진</span>입니다</h1>
+          <p class="intro">삼성전자에서 안드로이드 앱개발을 통해 사용자 경험을 향상시키는 제품을 만들어 가고 있습니다</p>
+          <p class="intro-subtitle">아이디어를 사용하기 좋은 경험으로 연결하는 공간</p>
+        </div>
+        <div class="hero-portrait"><img class="profile-image" src="프로필사진.png" alt="정창진 프로필 사진"></div>
       </section>
-      <section id="projects" class="content-section" aria-labelledby="projects-title"><p class="eyebrow">WORKSPACE</p><h2 id="projects-title">Projects</h2><p>프로젝트와 기술 이야기를 담을 공간입니다.</p></section>
+      <section id="current-role" class="content-section role-section" aria-labelledby="current-role-title">
+        <div class="role-content">
+          <p class="eyebrow">CURRENT ROLE</p>
+          <h2 id="current-role-title">CURRENT ROLE</h2>
+          <p>안드로이드 앱 개발</p>
+          <p>삼성전자 MX사업부/Principle Engineer/Part Leader</p>
+          <p>Application개발1그룹</p>
+          <a class="primary-link" href="mailto:cjcap@samsung.com">이메일 보내기</a>
+        </div>
+        <img class="samsung-ci" src="https://www.esumtech.com/assets/images/icon_partners_10.png" alt="삼성전자 CI 로고" loading="lazy">
+      </section>
+      <section id="projects" class="content-section" aria-labelledby="projects-title">
+        <p class="eyebrow">WORKSPACE</p>
+        <h2 id="projects-title">Projects</h2>
+        <p>프로젝트와 기술 이야기를 담을 공간입니다.</p>
+        <div class="tech-links" aria-label="기술 공식 홈페이지 링크">
+          <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">CLAUDE</a>
+          <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">CODEX</a>
+          <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python</a>
+          <a href="https://developer.android.com/" target="_blank" rel="noopener noreferrer">Android</a>
+          <a href="https://www.java.com/" target="_blank" rel="noopener noreferrer">Java</a>
+          <a href="https://kotlinlang.org/" target="_blank" rel="noopener noreferrer">Kotlin</a>
+        </div>
+      </section>
       <section id="games" class="content-section game-preview" aria-labelledby="games-title">
         <p class="eyebrow">PLAYGROUND</p>
         <h2 id="games-title">Games</h2>
@@ -31,7 +56,7 @@
           <div class="game-toolbar">
             <div><span>점수</span><strong id="score">0</strong></div>
             <div><span>최고 점수</span><strong id="high-score">0</strong></div>
-            <p id="game-status" role="status">준비 완료 — 시작을 눌러주세요.</p>
+            <p id="game-status" role="status">지렁이 게임 준비 완료 — 시작 버튼을 눌러주세요.</p>
           </div>
           <canvas id="game-canvas" width="360" height="360" aria-label="지렁이 게임 화면"></canvas>
           <div class="game-actions">

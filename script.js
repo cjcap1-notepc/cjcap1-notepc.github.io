@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     state.food = randomFreeCell(occupied);
     updateScore();
-    updateStatus("준비 완료 — 시작을 눌러주세요.");
+    updateStatus("지렁이 게임 준비 완료 — 시작 버튼을 눌러주세요.");
   }
 
   function updateScore() {
